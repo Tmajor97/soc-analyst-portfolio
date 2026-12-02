@@ -130,3 +130,84 @@ Which octet is "interesting" = `ceil(N / 8)`. `/22` → ceil(22/8) = 3 → 3rd o
 **SOC shortcut:** `/32` in an SG rule = one specific IP (locked down). `0.0.0.0/0` = everyone (red flag). The smaller the CIDR number, the more locked-down the rule.
 
 
+
+Day 4 — Build the 3‑tier VPC in AWS (with Zero Trust annotations)
+
+
+Time: ~2 hrs | What you produce: A working VPC + architecture diagram + README section with Zero Trust annotations and 3 detection hypotheses.
+### Zero Trust annotations
+
+| Component | Assume breach | Least privilege | Verify explicitly |
+|-----------|---------------|-----------------|-------------------|
+| **IGW** | Only public subnet is  reachable; private tiers hidden behind NAT | Only route from `public-rt` | — (network layer) |
+| **Public subnet (web)** | If web server is compromised, blast radius = web tier only. App and DB are firewalled. | SG allows 80/443 from `0.0.0.0/0`  which is necessary for public web); SSH only from `10.0.0.0/16` | TLS at ALB, cert validation |
+| **NAT Gateway** | Outbound only — inbound cannot traverse NAT. If app is compromised, attacker can exfil *outbound* (that's a residual risk → detection: see hypothesis #2). | NAT allows only established outbound flows | — |
+| **Private app subnet** | If app server compromised, it can reach DB (expected) but not the internet directly except via NAT | SG `sg-app` accepts only port 8080 from `10.0.1.0/24` | App-layer auth (future: IAM roles) |
+| **Private DB subnet** | If DB compromised, it can reach nothing else — no internet route at all | SG `sg-db` accepts only 3306 from `10.0.2.0/24` | DB credentials, encryption at rest (KMS) |
+| **Control plane (IAM + CloudTrail)** | Attacker with stolen IAM key can open SGs or delete logs — this is the most likely breach vector in cloud | IAM least privilege (admin user ≠ app user) + MFA on console login | CloudTrail logs every API call → detection: hypothesis #1 & #3 |
+
+
+
+The 3 detection hypotheses
+
+### Detection hypotheses (what I would monitor in this VPC)
+
+**Hypothesis 1 — Unauthorized security group change**
+> If someone modifies an SG to allow `0.0.0.0/0` on port 22,
+> I would see a CloudTrail `AuthorizeSecurityGroupIngress` event.
+> I would triage by checking: who made the change, from what IP, was MFA used,
+> and whether the change was preceded by a console login from a new location.
+
+**Hypothesis 2 — Outbound exfiltration from private subnet**
+> If an app server in `10.0.2.0/24` is compromised and exfiltrates data,
+> I would see it in **VPC Flow Logs** as `10.0.2.x → <external-IP>:443` with
+> unusual volume. The NAT Gateway is the path.
+> I would triage by: checking destination IP against threat intel, looking at
+> byte count over time (beaconing vs bulk transfer), and checking if the
+> destination is a known domain or a random one.
+
+**Hypothesis 3 — Attacker covering tracks by disabling logging**
+> If an attacker gains control plane access, one of their first moves is to
+> blind the SOC. I would alert on CloudTrail events:
+> `StopLogging`, `DeleteTrail`, `UpdateTrail` (with suspicious source IP).
+> This is critical severity — no legitimate admin disables CloudTrail.
+> Triage: check who, when, from where; check for a preceding
+> `ConsoleLogin` without MFA or a `CreateAccessKey` on another user.
+>
+> * Notice the pattern for each: If [behavior] → I would see [log source] → I would triage by [3 things]. That's exactly the format senior analysts write tickets in. Practising it now makes you sound experienced.
+>
+> Day 4
+>
+> ## Day 4 — Built the 3-tier VPC (AWS free tier)
+
+**Time:** [X hrs] | **Cost:** $0 (NAT Gateway deleted after screenshots)
+
+### Architecture
+![VPC diagram](vpc-diagram.png)
+
+**VPC:** `10.0.0.0/16` (65,536 addresses)
+| Subnet | CIDR | AZ | Public? | Purpose |
+|--------|------|-----|---------|---------|
+| public-web | 10.0.1.0/24 | eu-west-1a | ✅ (IGW) | Web/ALB |
+| private-app | 10.0.2.0/24 | eu-west-1a | Outbound-only (NAT) | App server |
+| private-db | 10.0.3.0/24 | eu-west-1a | ❌ no internet route | Database |
+
+### Zero Trust annotations
+[fill in the table — assume breach / least privilege / verify explicitly]
+
+### Detection hypotheses
+1. Unauthorized SG change → CloudTrail `AuthorizeSecurityGroupIngress`
+2. Outbound exfil from app subnet → VPC Flow Logs + NAT
+3. Logging disabled → CloudTrail `StopLogging`/`DeleteTrail`
+
+### What I got stuck on
+[honest list — e.g., "NAT Gateway pricing confused me", "NACL vs SG association still fuzzy"]
+
+### AI usage & verification log
+- Asked LLM: [e.g., "explain NAT Gateway in one sentence"]
+- Verified independently: [e.g., AWS docs page on NAT pricing]
+- Corrected: [e.g., "LLM said NAT was stateless; AWS docs say stateful"]
+
+### Cost safety
+- NAT Gateway + Elastic IP deleted after screenshots. VPC/subnets/SGs are free-tier safe.
+- Billing alarm set at $1.
