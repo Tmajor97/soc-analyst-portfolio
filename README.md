@@ -211,3 +211,18 @@ The 3 detection hypotheses
 ### Cost safety
 - NAT Gateway + Elastic IP deleted after screenshots. VPC/subnets/SGs are free-tier safe.
 - Billing alarm set at $1.
+
+## Day 5 — Wireshark & Encrypted Traffic Visibility
+
+### What a SOC can and cannot see
+- **Unencrypted (HTTP/DNS):** We can see everything (URLs, passwords, queries). This is dead for most modern apps, but malware still sometimes uses plain HTTP.
+- **TLS 1.3:** We cannot see the payload. But we *can* see the **SNI** (the domain name) in the Client Hello. This is how we block malicious domains at the firewall.
+- **QUIC (HTTP/3):** Runs over UDP 443. It's fast and encrypted. We must look at metadata (IP, port, SNI) to detect anomalies.
+- **DoH (DNS over HTTPS):** Hides DNS queries inside HTTPS. This blinds the SOC. We detect it by looking for traffic to known DoH providers (like Cloudflare or Google) instead of internal DNS servers.
+
+### Screenshots from my lab
+[Insert screenshot of your TLS 1.3 Client Hello with the SNI visible]
+[Insert screenshot of the QUIC filter]
+
+### SOC Takeaway
+Attackers use TLS 1.3 and QUIC to hide Command & Control (C2) traffic. If I can't read the packet, I must rely on **JA3 fingerprints** (the unique way malware says "hello") and **SNI/DNS** logs to detect them.
