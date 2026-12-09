@@ -221,8 +221,8 @@ The 3 detection hypotheses
 - **DoH (DNS over HTTPS):** Hides DNS queries inside HTTPS. This blinds the SOC. We detect it by looking for traffic to known DoH providers (like Cloudflare or Google) instead of internal DNS servers.
 
 ### Screenshots from my lab
-[Insert screenshot of your TLS 1.3 Client Hello with the SNI visible]
-(screenshots/ QUIC filter.png)
+
+https://github.com/Tmajor97/soc-analyst-portfolio/blob/d1f811db706940a78cb33a93b4f5da3bf53797f7/screenshots/%20QUIC%20filter.png
 
 ### SOC Takeaway
 Attackers use TLS 1.3 and QUIC to hide Command & Control (C2) traffic. If I can't read the packet, I must rely on **JA3 fingerprints** (the unique way malware says "hello") and **SNI/DNS** logs to detect them.
