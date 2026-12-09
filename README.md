@@ -222,7 +222,8 @@ The 3 detection hypotheses
 
 ### Screenshots from my lab
 [Insert screenshot of your TLS 1.3 Client Hello with the SNI visible]
-[Insert screenshot of the QUIC filter]
+[soc-analyst-portfolio/screenshots
+/QUIC filter.png]
 
 ### SOC Takeaway
 Attackers use TLS 1.3 and QUIC to hide Command & Control (C2) traffic. If I can't read the packet, I must rely on **JA3 fingerprints** (the unique way malware says "hello") and **SNI/DNS** logs to detect them.
