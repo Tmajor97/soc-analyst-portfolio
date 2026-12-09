@@ -9,4 +9,4 @@ The DB subnet has no path to the internet. Even if the DB is compromised, there 
 
 ### 5. Database Security Group (Least Privilege)
 The DB only accepts traffic on port 3306 from the App subnet.
-![DB Security Group](screenshots/05-db-security-group.png)
+![DB Security Group](screenshots/05-db-security-group3.png)
