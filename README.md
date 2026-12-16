@@ -228,3 +228,25 @@ https://github.com/Tmajor97/soc-analyst-portfolio/blob/1de8d970d6c1288b06d37536c
 
 ### SOC Takeaway
 Attackers use TLS 1.3 and QUIC to hide Command & Control (C2) traffic. If I can't read the packet, I must rely on **JA3 fingerprints** (the unique way malware says "hello") and **SNI/DNS** logs to detect them.
+
+
+Day 6 — Malicious PCAP Triage (The Real SOC Work)
+
+Go to malware-traffic-analysis.net (the gold standard for this).
+2026-10-01 -- Traffic analysis exercise: Natureforce
+
+Your Mission: The 5 Questions
+According to the official exercise page, your goal is to answer these questions for your incident report:
+What is the IP address of the infected Windows client?
+10.10.1.128
+What is the MAC address of the infected Windows client?
+00:22:fb:ec:7e:e7
+What is the host name of the infected Windows client?
+DESKTOP-4VGYQX7
+What is the user account name from the infected Windows client?
+Bdiaz
+kerberos.CNameString && !kerberos.CNameString contains "$"
+kerberos.msg_type == 10 && ip.src == 10.10.1.128
+What is the SHA-256 hash of the Windows EXE file sent from 107.175.82[.]242:9000?
+b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
+
