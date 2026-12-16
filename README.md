@@ -229,7 +229,6 @@ https://github.com/Tmajor97/soc-analyst-portfolio/blob/1de8d970d6c1288b06d37536c
 ### SOC Takeaway
 Attackers use TLS 1.3 and QUIC to hide Command & Control (C2) traffic. If I can't read the packet, I must rely on **JA3 fingerprints** (the unique way malware says "hello") and **SNI/DNS** logs to detect them.
 
-
 Day 6 — Malicious PCAP Triage (The Real SOC Work)
 
 Go to malware-traffic-analysis.net (the gold standard for this).
