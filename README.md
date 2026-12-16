@@ -238,20 +238,20 @@ Your Mission: The 5 Questions
 According to the official exercise page, your goal is to answer these questions for your incident report:
 
 What is the IP address of the infected Windows client?
-10.10.1.128
+* 10.10.1.128
 
 What is the MAC address of the infected Windows client?
-00:22:fb:ec:7e:e7
+* 00:22:fb:ec:7e:e7
 
 What is the host name of the infected Windows client?
-DESKTOP-4VGYQX7
+* DESKTOP-4VGYQX7
 
 What is the user account name from the infected Windows client?
-Bdiaz
+* Bdiaz
 
-kerberos.CNameString && !kerberos.CNameString contains "$"
-kerberos.msg_type == 10 && ip.src == 10.10.1.128
+- kerberos.CNameString && !kerberos.CNameString contains "$"
+- kerberos.msg_type == 10 && ip.src == 10.10.1.128
 
 What is the SHA-256 hash of the Windows EXE file sent from 107.175.82[.]242:9000?
-b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
+* b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
 
