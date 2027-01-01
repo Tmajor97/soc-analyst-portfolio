@@ -271,6 +271,7 @@ mportant distinction:
 - They are not the same. The README should list both clearly.
 
 The short version (what actually happened)
+*
 A user (bdiaz) on a company computer (DESKTOP-4VGYQX7) was tricked into downloading a malicious Windows .exe.
 
 The file didn’t come from a normal website on port 80/443. It came from an attacker IP (107.175.82.242) over port 9000 using HTTP/2 — an evasive setup designed to slip past basic filters.
