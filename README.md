@@ -255,3 +255,26 @@ What is the user account name from the infected Windows client?
 What is the SHA-256 hash of the Windows EXE file sent from 107.175.82[.]242:9000?
 * b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061
 
+### IOCs
+- **Payload host (HTTP/2, TCP 9000):** `107.175.82.242`
+- **C2 (HTTPS 443):** `195.64.128.106`
+- **SHA-256:** `b789adce70c028a6d17be45ec34667aa95586350ee0c4057e75b138b1ad35061`
+- **Victim:** `10.10.1.128` / `00:22:fb:ec:7e:e7` / `DESKTOP-4VGYQX7` / `bdiaz`
+- detection ratio - 48/69
+- malware family  - Capdoor zusy misc
+- Threat categories - trojan
+mportant distinction:
+
+107.175.82.242 = payload host (where the file was downloaded from)
+
+195.64.128.106 = C2 server (where the infected machine calls home afterward)
+- They are not the same. The README should list both clearly.
+
+The short version (what actually happened)
+A user (bdiaz) on a company computer (DESKTOP-4VGYQX7) was tricked into downloading a malicious Windows .exe.
+
+The file didn’t come from a normal website on port 80/443. It came from an attacker IP (107.175.82.242) over port 9000 using HTTP/2 — an evasive setup designed to slip past basic filters.
+
+After the download, the malware ran and “phoned home” to a Command & Control (C2) server at 195.64.128.106 over HTTPS port 443.
+
+That C2 connection is how the attacker controls the infected machine — send commands, steal data, install more malware, etc.
